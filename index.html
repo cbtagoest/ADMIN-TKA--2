@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>CBT Agoesht v6.0 — — Sistem Ujian Berbasis Komputer</title>
+  <title>CBT Pro v6.0 — — Sistem Ujian Berbasis Komputer</title>
   <!-- Google Fonts & FontAwesome Icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1118,7 +1118,7 @@
           <i class="fa-solid fa-book"></i> Mata Pelajaran
         </button>
         <button class="nav-btn" data-tab="tabClasses" onclick="switchTeacherTab('tabClasses')">
-          <i class="fa-solid fa-door-open"></i> Data Kelas
+          <i class="fa-solid fa-building"></i> Data Lembaga
         </button>
         <button class="nav-btn" data-tab="tabStudents" onclick="switchTeacherTab('tabStudents')">
           <i class="fa-solid fa-user-graduate"></i> Data Siswa
@@ -1282,7 +1282,7 @@
                   <div class="form-group"><label>Nama Kepala Sekolah *</label><input type="text" id="setPrincipalName" class="form-control" required></div>
                   <div class="form-group"><label>NIP Kepala Sekolah</label><input type="text" id="setPrincipalNip" class="form-control"></div>
                   <div class="form-group"><label>Alamat Lengkap Sekolah</label><input type="text" id="setSchoolAddress" class="form-control"></div>
-                  <div class="form-group"><label>Kota / Kabupaten (Untuk Tanggal Tanda Tangan Surat)</label><input type="text" id="setSchoolCity" class="form-control" placeholder="Contoh: Ngantang"></div>
+                  <div class="form-group"><label>Kota / Kabupaten (Untuk Tanggal Tanda Tangan Surat)</label><input type="text" id="setSchoolCity" class="form-control" placeholder="Contoh: Tanjung Jabung Timur"></div>
                   <div class="form-group"><label>URL Logo Sekolah (atau Unggah File di Samping)</label><input type="text" id="setSchoolLogoUrl" class="form-control"></div>
                   <div class="form-group"><label>Unggah Logo Sekolah Baru (PNG/JPG)</label><input type="file" id="setLogoFileInput" class="form-control" accept="image/*"></div>
                 </div>
@@ -1398,7 +1398,7 @@
           </div>
         </section>
 
-        <!-- ==================== TAB 5: DATA KELAS ==================== -->
+        <!-- ==================== TAB 5: DATA LEMBAGA ==================== -->
         <section id="tabClasses" class="teacher-tab hidden">
           <div class="page-header">
             <div class="page-title">
@@ -1462,10 +1462,10 @@
               <label style="display:inline-flex; align-items:center; gap:6px; font-weight:600; font-size:12.5px; cursor:pointer; padding:6px 10px; background:#f8fafc; border:1px solid var(--border); border-radius:8px;">
                 <input type="checkbox" id="toggleShowStudentPassword" onchange="renderStudentsTable()"> Tampilkan Password
               </label>
-              <button class="btn btn-outline btn-sm admin-only-action" onclick="handleResetLoginBulkStudents()" title="Reset login semua siswa pada kelas terpilih (atau semua kelas)">
+              <button class="btn btn-outline btn-sm admin-only-action" onclick="handleResetLoginBulkStudents()" title="Reset login semua siswa pada lembaga terpilih (atau semua lembaga)">
                 <i class="fa-solid fa-unlock-keyhole"></i> Reset Login Massal
               </button>
-              <button class="btn btn-warning btn-sm admin-only-action" onclick="confirmDeleteStudentsBySelectedClass()" title="Hapus semua siswa pada kelas yang dipilih di dropdown">
+              <button class="btn btn-warning btn-sm admin-only-action" onclick="confirmDeleteStudentsBySelectedClass()" title="Hapus semua siswa pada lembaga yang dipilih di dropdown">
                 <i class="fa-solid fa-user-minus"></i> Hapus Siswa Kelas Ini
               </button>
               <button class="btn btn-danger btn-sm admin-only-action" onclick="confirmDeleteAllStudents()" title="Hapus seluruh data siswa">
@@ -1759,7 +1759,7 @@
                 <thead>
                   <tr>
                     <th>Nama Ujian & Mapel</th>
-                    <th>Kelas Peserta</th>
+                    <th>Lembaga Peserta</th>
                     <th>Jadwal Pelaksanaan</th>
                     <th>Durasi & Soal</th>
                     <th>Token</th>
@@ -2144,7 +2144,7 @@
             <div class="print-hub-tile" data-print-pane="panePrintAttendance" onclick="selectPrintHubFeature('panePrintAttendance', this)">
               <i class="fa-solid fa-clipboard-user"></i>
               <div class="tile-title">Daftar Hadir Peserta</div>
-              <div class="tile-sub">Absensi per kelas / ruang ujian</div>
+              <div class="tile-sub">Absensi per lembaga / ruang ujian</div>
             </div>
             <div class="print-hub-tile" data-print-pane="panePrintBeritaAcara" onclick="selectPrintHubFeature('panePrintBeritaAcara', this)">
               <i class="fa-solid fa-file-signature"></i>
@@ -2171,7 +2171,7 @@
           <div id="panePrintCards" class="print-hub-pane card hidden no-print">
             <div class="card-title" style="margin-bottom:14px;"><i class="fa-solid fa-id-card" style="color:var(--primary);"></i> Pengaturan Cetak Kartu Peserta Ujian</div>
             <div class="form-grid">
-              <div class="form-group"><label>Pilih Kelas</label><select id="printCardClassSelect" class="form-control"><option value="">-- Semua Lembaga --</option></select></div>
+              <div class="form-group"><label>Pilih Lembaga</label><select id="printCardClassSelect" class="form-control"><option value="">-- Semua Lembaga --</option></select></div>
               <div class="form-group"><label>Link Ujian pada Kartu (Opsional)</label><input type="url" id="printCardExamUrl" class="form-control" placeholder="https://username.github.io/cbt-pro"></div>
               <div class="form-group"><label>Atau Ambil Link dari Jadwal Ujian</label><select id="printCardExamSelect" class="form-control"><option value="">-- Tidak menampilkan link --</option></select></div>
             </div>
@@ -2199,7 +2199,7 @@
             <div class="card-title" style="margin-bottom:14px;"><i class="fa-solid fa-clipboard-user" style="color:var(--success);"></i> Pengaturan Cetak Daftar Hadir</div>
             <div class="form-grid">
               <div class="form-group"><label>Pilih Jadwal Ujian</label><select id="printAttExamSelect" class="form-control"><option value="">-- Pilih Ujian --</option></select></div>
-              <div class="form-group"><label>Filter Kelas / Ruang</label><select id="printAttClassSelect" class="form-control"><option value="">-- Semua Lembaga --</option></select></div>
+              <div class="form-group"><label>Filter Lembaga / Ruang</label><select id="printAttClassSelect" class="form-control"><option value="">-- Semua Lembaga --</option></select></div>
             </div>
             <button class="btn btn-success" onclick="previewPrintAttendanceSheet()"><i class="fa-solid fa-eye"></i> Tampilkan Pratinjau Daftar Hadir</button>
           </div>
@@ -2329,7 +2329,7 @@
     <div class="content-container" style="max-width:1140px;">
       <div class="card student-welcome-banner" style="background:linear-gradient(135deg, var(--primary-dark), var(--primary)); color:#fff; border:none;">
         <h2 id="studentWelcomeTitle" style="font-size:20px; font-weight:800; margin-bottom:4px;">Selamat Datang, Peserta!</h2>
-        <p id="studentWelcomeMeta" style="font-size:13.5px; color:rgba(255,255,255,0.88);">Pastikan koneksi internet stabil dan periksa jadwal ujian yang tersedia untuk kelas Anda di bawah ini.</p>
+        <p id="studentWelcomeMeta" style="font-size:13.5px; color:rgba(255,255,255,0.88);">Pastikan koneksi internet stabil dan periksa jadwal ujian yang tersedia untuk lembaga Anda di bawah ini.</p>
       </div>
 
       <div class="card">
@@ -2609,8 +2609,8 @@
 
     /* ================= KONFIGURASI SUPABASE (WAJIB DIISI SEBELUM UPLOAD KE GITHUB) ================= */
     const SUPABASE_CONFIG = {
-      url: 'https://chpwatreelkrthdnenla.supabase.co',      // Ganti dengan Project URL Supabase Anda
-      anonKey: 'sb_publishable_B6jWWmyC7-NnDgWXNdL0eQ_Elf4JRwd',       // Ganti dengan anon public key Supabase Anda
+      url: 'https://ngzsoxwkalwwizqvvhiy.supabase.co',      // Ganti dengan Project URL Supabase Anda
+      anonKey: 'sb_publishable_li2-0SYmLsZ-vwiqFmqj2w_B8boL2Sl',       // Ganti dengan anon public key Supabase Anda
       bucket: 'cbt-assets'
     };
 
@@ -2998,7 +2998,7 @@
 
     function applySchoolBranding() {
       const s = STATE.settings || {};
-      const name = s.SCHOOL_NAME || 'ADMIN TKA 1';
+      const name = s.SCHOOL_NAME || 'SD KECAMATAN NGANTANG';
       const logo = s.SCHOOL_LOGO || 'https://cdn-icons-png.flaticon.com/512/3135/3135755.png';
       const tp = 'TP ' + (s.ACADEMIC_YEAR || '2026/2027') + ' - ' + (s.SEMESTER || 'Ganjil');
 
@@ -3409,7 +3409,7 @@
         <div id="mdlTchClassWrap" class="form-group ${tMode === 'GURU_KELAS' ? '' : 'hidden'}">
           <label>Kelas yang Diampu (Khusus Guru Kelas SD 1-6)</label>
           <div style="padding:10px; border:1px solid var(--border); border-radius:8px;">${clsCheckboxes || 'Tambahkan Kelas terlebih dahulu'}</div>
-          <small style="color:var(--text-muted);">Saat login, Guru Kelas hanya dapat mengakses kelas, siswa, bank soal, ujian, dan monitoring pada kelas yang dipilih.</small>
+          <small style="color:var(--text-muted);">Saat login, Guru pengelola hanya dapat mengakses lembaga, siswa, bank soal, ujian, dan monitoring pada lembaga yang dipilih.</small>
         </div>
       `;
       const footer = `
@@ -4728,7 +4728,7 @@
         return cids.includes(String(fCls)) || cids.includes('ALL');
       });
       if (filteredExams.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:20px;">Tidak ada jadwal ujian untuk kelas terpilih.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:20px;">Tidak ada jadwal ujian untuk lembaga terpilih.</td></tr>';
         return;
       }
       tbody.innerHTML = filteredExams.map(ex => {
@@ -4848,7 +4848,7 @@
         </div>
 
         <div class="form-group">
-          <label>Kelas Peserta Ujian *</label>
+          <label>Lembaga Peserta Ujian *</label>
           <div style="padding:10px; border:1px solid var(--border); border-radius:8px;">${clsChecks}</div>
         </div>
         <div id="examStudentSelectorWrapper" class="form-group hidden" style="background:#f8fafc; padding:12px; border:1px solid var(--border); border-radius:8px;">
@@ -5420,7 +5420,7 @@
       const container = document.getElementById('studentAvailableExamsContainer');
       const exams = res.availableExams || [];
       if (exams.length === 0) {
-        container.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--text-muted);">Belum ada jadwal ujian untuk kelas Anda saat ini.</div>';
+        container.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--text-muted);">Belum ada jadwal ujian untuk lembaga Anda saat ini.</div>';
       } else {
         container.innerHTML = exams.map(ex => {
           const canStart = ex.HasActiveAttempt || (ex.IsScheduleOpen && ex.AttemptsUsed < ex.MaxAttempts);
@@ -6608,7 +6608,7 @@
         return `
           <tr>
             <td><strong>${escapeHtml(r.RoomName)}</strong></td>
-            <td>${cNames ? `<span class="badge badge-blue">${escapeHtml(cNames)}</span>` : '<span style="color:var(--text-muted);">Semua Kelas</span>'}</td>
+            <td>${cNames ? `<span class="badge badge-blue">${escapeHtml(cNames)}</span>` : '<span style="color:var(--text-muted);">Semua Lembaga</span>'}</td>
             <td>${r.Capacity || 0} Peserta</td>
             <td>
               <button class="btn btn-outline btn-sm" onclick="openRoomModal('${r.RoomID}')"><i class="fa-solid fa-pen"></i></button>
@@ -6646,7 +6646,7 @@
           </div>
         </div>
         <div class="form-group">
-          <label>Kelas yang Menempati Ruang Ini (Kosongkan = Semua Kelas)</label>
+          <label>Lembaga Peserta di Ruang Ini (Kosongkan = Semua Lembaga)</label>
           <div style="padding:10px; border:1px solid var(--border); border-radius:8px; max-height:140px; overflow-y:auto;">${clsChecks || 'Belum ada data kelas'}</div>
         </div>
         <div class="form-group hidden" id="roomStudentSelectorWrapper" style="background:#f8fafc; padding:12px; border:1px solid var(--border); border-radius:8px;">
@@ -6988,7 +6988,7 @@
       }
 
       if (visibleStus.length === 0) {
-        box.innerHTML = '<div style="grid-column:1/-1; color:var(--text-muted); padding:6px;">Tidak ada siswa pada kelas yang dipilih.</div>';
+        box.innerHTML = '<div style="grid-column:1/-1; color:var(--text-muted); padding:6px;">Tidak ada siswa pada lembaga yang dipilih.</div>';
         return;
       }
       box.innerHTML = visibleStus.map(s => {
@@ -7240,7 +7240,7 @@
       const clsSel = document.getElementById('filterStudentClass');
       const clsId = clsSel ? clsSel.value : '';
       const msg = clsId
-        ? 'Reset login massal untuk seluruh siswa pada kelas yang dipilih?'
+        ? 'Reset login massal untuk seluruh siswa pada lembaga yang dipilih?'
         : 'Reset login massal untuk SELURUH siswa di semua kelas?';
       if (!confirm(msg)) return;
       const payload = clsId ? { classId: clsId } : { scope: 'ALL' };
@@ -7430,7 +7430,7 @@
       const resetPwChk = document.getElementById('printCardResetPassword');
       if (resetPwChk && resetPwChk.checked) {
         if (!clsId) { showToast('Pilih satu kelas tertentu sebelum membuat password baru.', 'warning'); return; }
-        if (!confirm('Buat password baru untuk seluruh siswa di kelas ini? Password lama akan diganti.')) return;
+        if (!confirm('Buat password baru untuk seluruh siswa di lembaga ini? Password lama akan diganti.')) return;
         const pwRes = await callBackend('resetStudentPasswords', [STATE.token, clsId], 'Membuat password baru siswa...');
         if (!pwRes || !pwRes.success) { showToast((pwRes && pwRes.message) ? pwRes.message : 'Gagal membuat password.', 'error'); return; }
         (pwRes.credentials || []).forEach(c => { credentialMap[c.StudentID] = c.Password; });
@@ -7548,7 +7548,7 @@
       const ex = STATE.master.exams.find(e => String(e.ExamID) === String(examId));
       const list = STATE.master.students.filter(s => !clsId || String(s.ClassID) === String(clsId));
       if (list.length === 0) {
-        showToast('Tidak ada data siswa pada kelas terpilih.', 'warning');
+        showToast('Tidak ada data siswa pada lembaga terpilih.', 'warning');
         return;
       }
 
@@ -8154,7 +8154,7 @@
         if (selectedCls.length > 0 && !selectedCls.includes(String(s.ClassID))) return false;
         return !excl.has(String(s.StudentID));
       }).sort((a, b) => String(a.ClassName).localeCompare(String(b.ClassName)) || String(a.FullName).localeCompare(String(b.FullName)));
-      if (students.length === 0) { showToast('Pilih minimal 1 kelas yang memiliki siswa terlebih dahulu.', 'warning'); return; }
+      if (students.length === 0) { showToast('Pilih minimal 1 lembaga yang memiliki siswa terlebih dahulu.', 'warning'); return; }
       const padLen = Math.max(3, String(endNum).length);
       const map = {};
       let cur = startNum;
@@ -8497,7 +8497,7 @@
               <table style="flex:1; font-size:11px; line-height:1.45;">
                 <tr><td style="width:86px;">No. Peserta</td><td>: <strong style="font-size:12px;">${escapeHtml(noPeserta)}</strong></td></tr>
                 <tr><td>Nama</td><td>: <strong>${escapeHtml(st.FullName)}</strong></td></tr>
-                <tr><td>Kelas / NIS</td><td>: ${escapeHtml(st.ClassName)} / ${escapeHtml(st.NIS)}</td></tr>
+                <tr><td>Lembaga / NIS</td><td>: ${escapeHtml(st.ClassName)} / ${escapeHtml(st.NIS)}</td></tr>
                 <tr><td>Username</td><td>: <code>${escapeHtml(uname)}</code></td></tr>
                 <tr><td>Password</td><td>: <strong><code>${escapeHtml(passVal)}</code></strong></td></tr>
                 ${urlInp ? `<tr><td>Link Ujian</td><td>: <span style="font-size:10px; word-break:break-all;">${escapeHtml(urlInp)}</span></td></tr>` : ''}
@@ -8516,7 +8516,7 @@
     async function resetAndPreviewExamCards() {
       const clsId = document.getElementById('printCardClassSelect') ? document.getElementById('printCardClassSelect').value : '';
       if (!clsId) { showToast('Pilih satu kelas terlebih dahulu untuk membuat password acak baru.', 'warning'); return; }
-      if (!confirm('Buat password acak baru untuk seluruh siswa pada kelas terpilih?')) return;
+      if (!confirm('Buat password acak baru untuk seluruh siswa pada lembaga terpilih?')) return;
       const res = await callBackend('resetStudentPasswords', [STATE.token, clsId], 'Membuat password baru...');
       if (res && res.success) { showToast(res.message, 'success'); previewPrintExamCards(res.credentials || []); }
       else { showToast((res && res.message) ? res.message : 'Gagal reset password.', 'error'); }

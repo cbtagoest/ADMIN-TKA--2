@@ -3547,7 +3547,14 @@
         return;
       }
       tbody.innerHTML = STATE.master.classes.map(c => {
-        const count = STATE.master.students.filter(st => String(st.ClassID) === String(c.ClassID)).length;
+        const count = STATE.master.students.filter(st => {
+          const studentInstitution = String(st.ClassName || st.Lembaga || '').trim().toUpperCase();
+          const classInstitution = String(c.ClassName || '').trim().toUpperCase();
+          // TKA tanpa ClassID: utamakan pencocokan nama lembaga; data lama tetap didukung.
+          return studentInstitution
+            ? studentInstitution === classInstitution
+            : String(st.ClassID || '') === String(c.ClassID || '');
+        }).length;
         return `<tr><td><strong>${escapeHtml(c.ClassName)}</strong></td><td>SD</td><td>-</td>
           <td><span class="badge badge-green">${count} Siswa</span></td>
           <td><button class="btn btn-outline btn-sm" onclick="openClassModal('${c.ClassID}')"><i class="fa-solid fa-pen"></i></button>

@@ -2609,8 +2609,8 @@
 
     /* ================= KONFIGURASI SUPABASE (WAJIB DIISI SEBELUM UPLOAD KE GITHUB) ================= */
     const SUPABASE_CONFIG = {
-      url: 'https://ngzsoxwkalwwizqvvhiy.supabase.co',      // Ganti dengan Project URL Supabase Anda
-      anonKey: 'sb_publishable_li2-0SYmLsZ-vwiqFmqj2w_B8boL2Sl',       // Ganti dengan anon public key Supabase Anda
+      url: 'https://chpwatreelkrthdnenla.supabase.co',      // Ganti dengan Project URL Supabase Anda
+      anonKey: 'sb_publishable_B6jWWmyC7-NnDgWXNdL0eQ_Elf4JRwd',       // Ganti dengan anon public key Supabase Anda
       bucket: 'cbt-assets'
     };
 
@@ -3706,46 +3706,175 @@
 
     const INSTITUTION_NAMES = ["SD NEGERI 1 MULYOREJO", "SD NEGERI 1 JOMBOK", "SD NEGERI 1 KAUMREJO", "SD NEGERI 1 BANJAREJO", "SD NEGERI 1 NGANTRU", "SD NEGERI 1 PAGERSARI", "SD NEGERI 1 PURWOREJO", "SD NEGERI 1 SIDODADI", "SD NEGERI 1 SUMBERAGUNG", "SD NEGERI 1 BANTUREJO", "SD NEGERI 1 TULUNGREJO", "SD NEGERI 2 BANJAREJO", "SD NEGERI 2 KAUMREJO", "SD NEGERI 2 MULYOREJO", "SD NEGERI 2 NGANTRU", "SD NEGERI 2 PAGERSARI", "SD NEGERI 2 SUMBERAGUNG", "SD NEGERI 2 TULUNGREJO", "SD NEGERI 2 WATUREJO", "SD NEGERI 2 PANDANSARI", "SD NEGERI 2 PURWOREJO", "SD NEGERI 2 SIDODADI", "SD NEGERI 3 BANJAREJO", "SD NEGERI 3 BANTUREJO", "SD NEGERI 3 JOMBOK", "SD NEGERI 3 MULYOREJO", "SD NEGERI 3 NGANTRU", "SD NEGERI 3 PANDANSARI", "SD NEGERI 3 PURWOREJO", "SD NEGERI 3 SUMBERAGUNG", "SD NEGERI 3 WATUREJO", "SD NEGERI 4 KAUMREJO", "SD NEGERI 4 PANDANSARI", "SD NEGERI 4 SIDODADI", "SD NEGERI 4 JOMBOK", "SDIT TANWIRUL AFKAR"];
 
+    // Normalisasi nama lembaga agar perbedaan kapitalisasi/spasi tidak membuat
+    // siswa masuk ke lembaga yang salah.
+    function normalizeInstitutionKey(value) {
+      return String(value || '').trim().toUpperCase().replace(/\s+/g, ' ');
+    }
+
+    function getActiveInstitutionList() {
+      const fromDatabase = (STATE.master.classes || [])
+        .filter(c => c && c.ClassName)
+        .map(c => ({ ClassName: String(c.ClassName).trim() }));
+      return fromDatabase.length
+        ? fromDatabase
+        : INSTITUTION_NAMES.map(ClassName => ({ ClassName }));
+    }
+
     function downloadStudentExcelTemplate() {
+      if (typeof XLSX === 'undefined') {
+        showToast('Modul Excel belum berhasil dimuat. Periksa koneksi internet lalu coba lagi.', 'error');
+        return;
+      }
       const wb = XLSX.utils.book_new();
-      const headers = [{NISN:'',Nama:'',Lembaga:'',Username:'',Password:''}];
-      const allRows = INSTITUTION_NAMES.map(n => ({NISN:'',Nama:'',Lembaga:n,Username:'',Password:''}));
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(allRows), 'SEMUA_LEMBAGA');
-      INSTITUTION_NAMES.forEach((name) => {
-        const ws = XLSX.utils.json_to_sheet(headers);
-        XLSX.utils.book_append_sheet(wb, ws, name.slice(0,31));
+      const headers = ['NIS', 'NISN', 'Nama', 'Lembaga', 'Username', 'Password'];
+      const institutions = getActiveInstitutionList();
+
+      // Sheet gabungan sengaja hanya berisi header. Setiap baris siswa harus
+      // diisi pengguna dan kolom Lembaga wajib diisi dengan nama yang tersedia.
+      const allSheet = XLSX.utils.aoa_to_sheet([headers]);
+      allSheet['!cols'] = [{wch:16},{wch:18},{wch:32},{wch:34},{wch:20},{wch:20}];
+      XLSX.utils.book_append_sheet(wb, allSheet, 'SEMUA_LEMBAGA');
+
+      // Sheet per lembaga memakai nama lembaga sebenarnya dari Data Lembaga.
+      institutions.forEach((institution, index) => {
+        let sheetName = institution.ClassName.replace(/[\\/?*[\]:]/g, ' ').trim().slice(0, 31);
+        if (!sheetName) sheetName = 'LEMBAGA_' + (index + 1);
+        // Nama sheet Excel tidak boleh duplikat (setelah dipotong 31 karakter).
+        const baseName = sheetName;
+        let suffix = 2;
+        while (wb.SheetNames.some(n => n.toUpperCase() === sheetName.toUpperCase())) {
+          const tail = '_' + suffix++;
+          sheetName = baseName.slice(0, 31 - tail.length) + tail;
+        }
+        const ws = XLSX.utils.aoa_to_sheet([headers]);
+        ws['!cols'] = [{wch:16},{wch:18},{wch:32},{wch:34},{wch:20},{wch:20}];
+        XLSX.utils.book_append_sheet(wb, ws, sheetName);
       });
-      XLSX.writeFile(wb, 'Template_Tryout_TKA_Siswa_36_Lembaga.xlsx');
+
+      XLSX.writeFile(wb, 'Template_Impor_Siswa_Per_Lembaga.xlsx');
+      showToast('Template berhasil dibuat. Isi sheet lembaga masing-masing atau sheet SEMUA_LEMBAGA.', 'success');
     }
 
     function handleImportStudentExcel(event) {
-      const file = event.target.files[0];
+      const file = event && event.target && event.target.files ? event.target.files[0] : null;
       if (!file) return;
+      if (typeof XLSX === 'undefined') {
+        showToast('Modul Excel belum berhasil dimuat. Periksa koneksi internet lalu coba lagi.', 'error');
+        event.target.value = '';
+        return;
+      }
+
       const reader = new FileReader();
       reader.onload = async (e) => {
         try {
-          const workbook = XLSX.read(new Uint8Array(e.target.result), {type:'array'});
-          let jsonRows = [];
-          workbook.SheetNames.forEach(sheetName => {
-            const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], {defval:''});
-            if (!rows.length) return;
-            const sheetIsAll = sheetName.toUpperCase() === 'SEMUA_LEMBAGA';
-            rows.forEach(row => {
-              if (!row.Lembaga && !row.lembaga && !sheetIsAll) {
-                const idx = parseInt(sheetName.replace(/^L/i,''),10)-1;
-                const exactName = INSTITUTION_NAMES.find(n => n.toUpperCase() === sheetName.toUpperCase());
-                if (exactName) row.Lembaga = exactName;
-                else if (INSTITUTION_NAMES[idx]) row.Lembaga = INSTITUTION_NAMES[idx];
+          const workbook = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+          const institutions = getActiveInstitutionList();
+          const byName = new Map(institutions.map(c => [normalizeInstitutionKey(c.ClassName), c]));
+          const aliases = {
+            nis: 'NIS', nomorinduksiswa: 'NIS', nomorinduk: 'NIS',
+            nisn: 'NISN', namasiswa: 'Nama', namalengkap: 'Nama',
+            fullname: 'Nama', nama: 'Nama',
+            lembaga: 'Lembaga', sekolah: 'Lembaga', namalembaga: 'Lembaga',
+            username: 'Username', usernamelogin: 'Username',
+            password: 'Password', sandi: 'Password'
+          };
+          const imported = [];
+          const errors = [];
+          const seen = new Set();
+
+          workbook.SheetNames.forEach((sheetName) => {
+            const ws = workbook.Sheets[sheetName];
+            if (!ws) return;
+            const rawRows = XLSX.utils.sheet_to_json(ws, { defval: '', raw: false });
+            if (!rawRows.length) return;
+
+            const isAllSheet = normalizeInstitutionKey(sheetName) === 'SEMUA_LEMBAGA';
+            const sheetInstitution = isAllSheet ? null : byName.get(normalizeInstitutionKey(sheetName));
+            rawRows.forEach((raw, rowIndex) => {
+              const rowNumber = rowIndex + 2;
+              const normalized = {};
+              Object.keys(raw || {}).forEach(key => {
+                const compact = normalizeInstitutionKey(key).replace(/[^A-Z0-9]/g, '').toLowerCase();
+                const target = aliases[compact];
+                if (target) normalized[target] = String(raw[key] == null ? '' : raw[key]).trim();
+              });
+
+              // Abaikan baris yang benar-benar kosong, bukan baris yang hanya
+              // memiliki kolom lembaga dari template.
+              const hasStudentData = ['NIS', 'NISN', 'Nama', 'Username', 'Password']
+                .some(k => String(normalized[k] || '').trim() !== '');
+              if (!hasStudentData) return;
+
+              const institutionName = normalized.Lembaga || (sheetInstitution && sheetInstitution.ClassName) || '';
+              const institution = byName.get(normalizeInstitutionKey(institutionName));
+              const location = sheetName + ' baris ' + rowNumber;
+
+              if (!institution) {
+                errors.push(location + ': nama lembaga kosong atau tidak cocok dengan Data Lembaga.');
+                return;
               }
-              if (Object.values(row).some(v => String(v).trim() !== '')) jsonRows.push(row);
+              if (!normalized.NIS) {
+                errors.push(location + ': NIS wajib diisi.');
+                return;
+              }
+              if (!normalized.Nama) {
+                errors.push(location + ': Nama siswa wajib diisi.');
+                return;
+              }
+
+              const duplicateKey = normalizeInstitutionKey(institution.ClassName) + '|' + normalized.NIS.toUpperCase();
+              if (seen.has(duplicateKey)) {
+                errors.push(location + ': NIS ' + normalized.NIS + ' tercantum lebih dari sekali pada lembaga yang sama.');
+                return;
+              }
+              seen.add(duplicateKey);
+
+              // Data TKA dipetakan langsung berdasarkan nama lembaga; tidak memakai ClassID.
+              imported.push({
+                NIS: normalized.NIS,
+                NISN: normalized.NISN || '',
+                Nama: normalized.Nama,
+                FullName: normalized.Nama,
+                Lembaga: institution.ClassName,
+                ClassName: institution.ClassName,
+                Username: normalized.Username || normalized.NIS,
+                Password: normalized.Password || normalized.NIS
+              });
             });
           });
+
           event.target.value = '';
-          if (!jsonRows.length) { showToast('File Excel kosong atau format tidak sesuai.', 'error'); return; }
-          const res = await callBackend('importStudentsBatch', [STATE.token, jsonRows], 'Mengimpor ' + jsonRows.length + ' baris data siswa...');
-          if (res.success) { showToast(res.message, 'success'); refreshTeacherData(); }
-          else showToast(res.message, 'error');
-        } catch (err) { showToast('Gagal membaca file Excel: ' + err.message, 'error'); }
+          if (errors.length) {
+            const preview = errors.slice(0, 8).join('\n');
+            const more = errors.length > 8 ? '\n...dan ' + (errors.length - 8) + ' kesalahan lainnya.' : '';
+            showToast('Impor dibatalkan. Perbaiki kesalahan berikut:\n' + preview + more, 'error');
+            return;
+          }
+          if (!imported.length) {
+            showToast('Tidak ada baris siswa yang dapat diimpor. Isi NIS dan Nama pada template terlebih dahulu.', 'warning');
+            return;
+          }
+
+          const confirmText = 'Impor ' + imported.length + ' siswa ke ' +
+            [...new Set(imported.map(r => r.ClassName))].length + ' lembaga? Periksa kembali nama lembaga sebelum melanjutkan.';
+          if (!confirm(confirmText)) return;
+
+          const res = await callBackend('importStudentsBatch', [STATE.token, imported], 'Mengimpor ' + imported.length + ' siswa sesuai lembaga...');
+          if (res && res.success) {
+            showToast(res.message || imported.length + ' siswa berhasil diproses.', 'success');
+            await refreshTeacherData();
+          } else {
+            showToast((res && res.message) || 'Impor siswa gagal. Periksa format file dan data lembaga.', 'error');
+          }
+        } catch (err) {
+          event.target.value = '';
+          showToast('Gagal membaca file Excel: ' + (err && err.message ? err.message : err), 'error');
+        }
+      };
+      reader.onerror = () => {
+        event.target.value = '';
+        showToast('File Excel gagal dibaca. Silakan pilih file lain.', 'error');
       };
       reader.readAsArrayBuffer(file);
     }

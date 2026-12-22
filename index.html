@@ -1440,11 +1440,14 @@
               <p>Kelola peserta ujian secara manual atau impor massal menggunakan file Excel (.xlsx).</p>
             </div>
             <div style="display:flex; flex-wrap:wrap; gap:10px;">
+              <select id="studentImportInstitutionSelect" class="form-control" style="min-width:245px; max-width:320px;" aria-label="Pilih lembaga untuk impor siswa">
+                <option value="">-- Pilih Lembaga untuk Impor --</option>
+              </select>
               <button class="btn btn-outline" onclick="downloadStudentExcelTemplate()">
-                <i class="fa-solid fa-file-arrow-down"></i> Template Siswa per Lembaga / Semua Lembaga
+                <i class="fa-solid fa-file-arrow-down"></i> Unduh Template Lembaga Terpilih
               </button>
               <label class="btn btn-success" style="cursor:pointer;">
-                <i class="fa-solid fa-file-excel"></i> Impor Excel Siswa (per lembaga / semua lembaga)
+                <i class="fa-solid fa-file-excel"></i> Impor Excel Lembaga Terpilih
                 <input type="file" id="excelStudentInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleImportStudentExcel(event)">
               </label>
               <button class="btn btn-primary" onclick="openStudentModal()">
@@ -3201,8 +3204,17 @@
       const clsFilter = document.getElementById('filterStudentClass');
       const curClsVal = clsFilter.value;
       clsFilter.innerHTML = '<option value="">-- Semua Lembaga --</option>' +
-        STATE.master.classes.map(c => `<option value="${c.ClassID}">${escapeHtml(c.ClassName)} (Kelas ${escapeHtml(c.GradeLevel)})</option>`).join('');
+        STATE.master.classes.map(c => `<option value="${escapeHtml(c.ClassName)}">${escapeHtml(c.ClassName)}</option>`).join('');
       clsFilter.value = curClsVal;
+
+      // Pilihan lembaga khusus untuk template dan impor siswa (wajib satu lembaga).
+      const importInstitution = document.getElementById('studentImportInstitutionSelect');
+      if (importInstitution) {
+        const currentInstitution = importInstitution.value;
+        importInstitution.innerHTML = '<option value="">-- Pilih Lembaga untuk Impor --</option>' +
+          STATE.master.classes.map(c => `<option value="${escapeHtml(c.ClassName)}">${escapeHtml(c.ClassName)}</option>`).join('');
+        if ([...importInstitution.options].some(o => o.value === currentInstitution)) importInstitution.value = currentInstitution;
+      }
 
       // Filter Bank Soal & Impor Word
       const bankOptionsHtml = '<option value="">-- Semua Bank Soal --</option>' +
@@ -3576,7 +3588,7 @@
       const clsFilter = document.getElementById('filterStudentClass').value;
 
       const list = STATE.master.students.filter(s => {
-        if (clsFilter && String(s.ClassID) !== String(clsFilter)) return false;
+        if (clsFilter && String(s.ClassName || '').trim().toUpperCase() !== String(clsFilter).trim().toUpperCase()) return false;
         return String(s.FullName).toLowerCase().includes(q) ||
                String(s.NIS).toLowerCase().includes(q) ||
                String(s.NISN || '').toLowerCase().includes(q);
@@ -3706,101 +3718,129 @@
 
     const INSTITUTION_NAMES = ["SD NEGERI 1 MULYOREJO", "SD NEGERI 1 JOMBOK", "SD NEGERI 1 KAUMREJO", "SD NEGERI 1 BANJAREJO", "SD NEGERI 1 NGANTRU", "SD NEGERI 1 PAGERSARI", "SD NEGERI 1 PURWOREJO", "SD NEGERI 1 SIDODADI", "SD NEGERI 1 SUMBERAGUNG", "SD NEGERI 1 BANTUREJO", "SD NEGERI 1 TULUNGREJO", "SD NEGERI 2 BANJAREJO", "SD NEGERI 2 KAUMREJO", "SD NEGERI 2 MULYOREJO", "SD NEGERI 2 NGANTRU", "SD NEGERI 2 PAGERSARI", "SD NEGERI 2 SUMBERAGUNG", "SD NEGERI 2 TULUNGREJO", "SD NEGERI 2 WATUREJO", "SD NEGERI 2 PANDANSARI", "SD NEGERI 2 PURWOREJO", "SD NEGERI 2 SIDODADI", "SD NEGERI 3 BANJAREJO", "SD NEGERI 3 BANTUREJO", "SD NEGERI 3 JOMBOK", "SD NEGERI 3 MULYOREJO", "SD NEGERI 3 NGANTRU", "SD NEGERI 3 PANDANSARI", "SD NEGERI 3 PURWOREJO", "SD NEGERI 3 SUMBERAGUNG", "SD NEGERI 3 WATUREJO", "SD NEGERI 4 KAUMREJO", "SD NEGERI 4 PANDANSARI", "SD NEGERI 4 SIDODADI", "SD NEGERI 4 JOMBOK", "SDIT TANWIRUL AFKAR"];
 
+    function getSelectedStudentImportInstitution() {
+      const select = document.getElementById('studentImportInstitutionSelect');
+      const className = select ? String(select.value || '').trim() : '';
+      if (!className) return null;
+      return (STATE.master.classes || []).find(c => String(c.ClassName).trim().toUpperCase() === className.toUpperCase()) || null;
+    }
+
     function downloadStudentExcelTemplate() {
+      const institution = getSelectedStudentImportInstitution();
+      if (!institution) {
+        showToast('Pilih satu lembaga terlebih dahulu sebelum mengunduh template.', 'warning');
+        return;
+      }
+      // TKA kelas 6: satu lembaga per file, tanpa ClassID. NIS dibuat otomatis saat impor.
+      const ws = XLSX.utils.aoa_to_sheet([
+        ['NISN', 'Nama', 'Username', 'Password'],
+        ['', '', '', '']
+      ]);
+      ws['!cols'] = [{wch:16}, {wch:34}, {wch:20}, {wch:20}];
+      ws['!freeze'] = {xSplit:0, ySplit:1, topLeftCell:'A2', activePane:'bottomLeft', state:'frozen'};
+      ws['!autofilter'] = {ref:'A1:D2'};
       const wb = XLSX.utils.book_new();
-      const headers = [{NISN:'',Nama:'',Lembaga:'',Username:'',Password:''}];
-      const allRows = INSTITUTION_NAMES.map(n => ({NISN:'',Nama:'',Lembaga:n,Username:'',Password:''}));
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(allRows), 'SEMUA_LEMBAGA');
-      INSTITUTION_NAMES.forEach((name) => {
-        const ws = XLSX.utils.json_to_sheet(headers);
-        XLSX.utils.book_append_sheet(wb, ws, name.slice(0,31));
-      });
-      XLSX.writeFile(wb, 'Template_Tryout_TKA_Siswa_36_Lembaga.xlsx');
+      XLSX.utils.book_append_sheet(wb, ws, 'DATA_SISWA');
+      const safeName = String(institution.ClassName || 'LEMBAGA').replace(/[^A-Za-z0-9_-]+/g, '_');
+      XLSX.writeFile(wb, `Template_Siswa_${safeName}.xlsx`);
+      showToast('Template khusus ' + institution.ClassName + ' berhasil dibuat. Isi data pada lembar DATA_SISWA.', 'success');
     }
 
     function handleImportStudentExcel(event) {
-      const file = event.target.files[0];
+      const file = event.target.files && event.target.files[0];
       if (!file) return;
+      const institution = getSelectedStudentImportInstitution();
+      if (!institution) {
+        event.target.value = '';
+        showToast('Pilih satu lembaga terlebih dahulu. Impor seluruh lembaga tidak diperbolehkan.', 'warning');
+        return;
+      }
+      const selectedClassName = String(institution.ClassName).trim();
+      const normalizeHeader = value => String(value || '').trim().toLowerCase().replace(/[\s_\-]+/g, '');
+      const normalizeInstitution = value => String(value || '').trim().toUpperCase().replace(/\s+/g, ' ');
       const reader = new FileReader();
-      reader.onload = async (e) => {
+      reader.onload = async e => {
         try {
           const workbook = XLSX.read(new Uint8Array(e.target.result), {type:'array'});
-          const normalizeHeader = (value) => String(value || '').trim().toLowerCase().replace(/[\s_\-]+/g, '');
-          const normalizeInstitution = (value) => String(value || '').trim().toUpperCase().replace(/\s+/g, ' ');
-          const classByName = new Map((STATE.master.classes || []).map(c => [normalizeInstitution(c.ClassName), c]));
+          if (workbook.SheetNames.length !== 1) {
+            throw new Error('File harus berisi tepat satu sheet DATA_SISWA. Template gabungan atau banyak lembaga tidak diterima.');
+          }
+          const sheetName = workbook.SheetNames[0];
+          const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], {defval:'', raw:false});
+          if (!rows.length) throw new Error('Tidak ada data siswa pada template.');
+
           const jsonRows = [];
           const seenNisn = new Set();
+          let nextNisNumber = (STATE.master.students || []).reduce((max, st) => {
+            const m = String(st.NIS || '').match(/^TKA(\d+)$/i);
+            return m ? Math.max(max, Number(m[1])) : max;
+          }, 0) + 1;
           const duplicateNisn = [];
           const invalidRows = [];
-
-          workbook.SheetNames.forEach(sheetName => {
-            const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], {defval:'', raw:false});
-            if (!rows.length) return;
-            const sheetIsAll = normalizeHeader(sheetName) === 'semualembaga';
-            rows.forEach((sourceRow, index) => {
-              const row = {};
-              Object.keys(sourceRow).forEach(key => { row[normalizeHeader(key)] = sourceRow[key]; });
-              const nisn = String(row.nisn || row.nis || '').trim();
-              const fullName = String(row.nama || row.namalengkap || row.fullname || '').trim();
-              let institutionName = String(row.lembaga || row.namalembaga || '').trim();
-              if (!institutionName && !sheetIsAll) {
-                const exactName = INSTITUTION_NAMES.find(n => normalizeInstitution(n) === normalizeInstitution(sheetName));
-                institutionName = exactName || '';
-                if (!institutionName) {
-                  const idx = parseInt(sheetName.replace(/^L/i,''), 10) - 1;
-                  institutionName = INSTITUTION_NAMES[idx] || '';
-                }
-              }
-              const institution = classByName.get(normalizeInstitution(institutionName));
-              const username = String(row.username || row.usernamelogin || '').trim();
-              const password = String(row.password || '').trim();
-              if (![nisn, fullName, institutionName, username, password].some(Boolean)) return;
-              const rowNumber = index + 2;
-              if (!nisn || !fullName || !institutionName || !username || !password) {
-                invalidRows.push(`${sheetName} baris ${rowNumber}: kolom wajib belum lengkap`);
-                return;
-              }
-              if (!institution) {
-                invalidRows.push(`${sheetName} baris ${rowNumber}: lembaga "${institutionName}" belum terdaftar di Data Lembaga`);
-                return;
-              }
-              if (seenNisn.has(nisn)) {
-                duplicateNisn.push(nisn);
-                return;
-              }
-              seenNisn.add(nisn);
-              // Backend menerima struktur database, bukan header mentah dari Excel.
-              // NIS otomatis menggunakan NISN bila kolom NIS tidak tersedia.
-              jsonRows.push({
-                NIS: nisn,
-                NISN: nisn,
-                FullName: fullName,
-                ClassID: institution.ClassID,
-                Username: username,
-                Password: password
-              });
+          rows.forEach((sourceRow, index) => {
+            const row = {};
+            Object.keys(sourceRow).forEach(key => row[normalizeHeader(key)] = sourceRow[key]);
+            const nisn = String(row.nisn || row.nis || '').trim();
+            const fullName = String(row.nama || row.namalengkap || row.fullname || '').trim();
+            const rowInstitution = String(row.lembaga || row.namalembaga || '').trim();
+            const username = String(row.username || row.usernamelogin || '').trim();
+            const password = String(row.password || '').trim();
+            const rowNumber = index + 2;
+            if (![nisn, fullName, rowInstitution, username, password].some(Boolean)) return;
+            if (!nisn || !fullName) {
+              invalidRows.push(`Baris ${rowNumber}: NISN dan Nama wajib diisi`);
+              return;
+            }
+            if (rowInstitution && normalizeInstitution(rowInstitution) !== normalizeInstitution(institution.ClassName)) {
+              invalidRows.push(`Baris ${rowNumber}: lembaga pada file tidak sama dengan lembaga terpilih (${institution.ClassName})`);
+              return;
+            }
+            if (seenNisn.has(nisn)) {
+              duplicateNisn.push(nisn);
+              return;
+            }
+            seenNisn.add(nisn);
+            const generatedNis = 'TKA' + String(nextNisNumber++).padStart(4, '0');
+            jsonRows.push({
+              NIS: generatedNis,
+              NISN: nisn,
+              Nama: fullName,
+              FullName: fullName,
+              Lembaga: selectedClassName,
+              ClassName: selectedClassName,
+              Username: username || generatedNis,
+              Password: password || generatedNis
             });
           });
           event.target.value = '';
-          if (!jsonRows.length) {
-            const detail = invalidRows.slice(0, 4).join('; ');
-            showToast('Tidak ada siswa yang dapat diimpor.' + (detail ? ' ' + detail : ''), 'error');
+          if (invalidRows.length) {
+            showToast('Impor dibatalkan karena ada baris yang tidak valid: ' + invalidRows.slice(0, 4).join('; '), 'error');
             return;
           }
-          const res = await callBackend('importStudentsBatch', [STATE.token, jsonRows], 'Mengimpor ' + jsonRows.length + ' baris data siswa...');
-          if (res.success) {
-            let message = res.message || `${jsonRows.length} data siswa berhasil diproses.`;
-            if (duplicateNisn.length) message += ` Duplikasi NISN dilewati: ${[...new Set(duplicateNisn)].join(', ')}.`;
-            if (invalidRows.length) message += ` Baris tidak valid dilewati: ${invalidRows.length}. ${invalidRows.slice(0, 3).join('; ')}.`;
+          if (!jsonRows.length) {
+            showToast('Tidak ada data siswa valid untuk lembaga ' + institution.ClassName + '.', 'error');
+            return;
+          }
+          const confirmation = `Impor ${jsonRows.length} siswa hanya ke ${institution.ClassName}?\n\nData dari lembaga lain tidak akan diproses.`;
+          if (!confirm(confirmation)) return;
+          const res = await callBackend('importStudentsBatch', [STATE.token, jsonRows], `Mengimpor ${jsonRows.length} siswa dari ${institution.ClassName}...`);
+          if (res && res.success) {
+            let message = res.message || `${jsonRows.length} siswa berhasil diproses.`;
+            message += ` Lembaga tujuan: ${institution.ClassName}.`;
+            if (duplicateNisn.length) message += ` NISN ganda dalam file dilewati: ${[...new Set(duplicateNisn)].join(', ')}.`;
             showToast(message, 'success');
             refreshTeacherData();
           } else {
-            let message = res.message || 'Impor siswa gagal.';
-            if (duplicateNisn.length) message += ` Duplikasi NISN dilewati: ${[...new Set(duplicateNisn)].join(', ')}.`;
-            if (invalidRows.length) message += ` Baris tidak valid dilewati: ${invalidRows.length}.`;
-            showToast(message, 'error');
+            showToast((res && res.message) || 'Impor siswa gagal. Periksa NISN/username yang mungkin sudah terdaftar.', 'error');
           }
-        } catch (err) { showToast('Gagal membaca atau memetakan file Excel: ' + err.message, 'error'); }
+        } catch (err) {
+          event.target.value = '';
+          showToast('Gagal membaca template: ' + (err && err.message ? err.message : String(err)), 'error');
+        }
+      };
+      reader.onerror = () => {
+        event.target.value = '';
+        showToast('File Excel tidak dapat dibaca. Silakan coba simpan ulang sebagai .xlsx.', 'error');
       };
       reader.readAsArrayBuffer(file);
     }

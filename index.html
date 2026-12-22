@@ -7199,8 +7199,8 @@
 
     function downloadTeacherExcelTemplate() {
       const ws = XLSX.utils.json_to_sheet([
-        { NIP: '198501012010011001', Nama_Lengkap: 'Budi Santoso, S.Pd', Username: 'budi.ipa', Password: '123456', Kode_Mapel: 'IPA', No_HP: '081234567890' },
-        { NIP: '199002022015022002', Nama_Lengkap: 'Siti Aminah, S.Pd', Username: 'siti.mtk', Password: '123456', Kode_Mapel: 'MTK', No_HP: '081298765432' }
+        { NIP: '198508192019031010', Nama_Lengkap: 'Agus Sungkono, S.Pd.I', Username: 'agus.pai', Password: '123456', Kode_Mapel: 'IPA', No_HP: '081216126516' },
+        { NIP: '199002022015022002', Nama_Lengkap: 'Lufian Nizar Dwi R., S.Pd', Username: 'imam.mtk', Password: '123456', Kode_Mapel: 'MTK', No_HP: '082241858811' }
       ]);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Template_Guru');
